@@ -80,6 +80,10 @@ Aucun `pow(m, e, n)` n'est utilisé.
 2. Comparaison de la trace avec chaque empreinte du carnet via `comparer.py`, qui fait tourner le centre de la trace de -60° à +60° (par pas de 3°) et garde le meilleur score de corrélation (`cv2.matchTemplate`, `TM_CCOEFF_NORMED`) pour chaque suspect.
 3. Seuil retenu : **0,60**, celui donné dans l'énoncé.
 
+### Sortie de `python comparer.py`
+
+![Résultat du terminal](result.png)
+
 ### Tableau des scores (seuil = 0,60)
 
 | Team | Clé | Score |
@@ -131,7 +135,7 @@ En réalité, le coupable (team23) n'était simplement pas encore dans notre car
 
 ### Empreinte du coupable annotée (bonus)
 
-![Empreinte team23 annotée](team 23 clé CERISIER annote.png)
+![Empreinte team23 annotée](team23-cléCERISIER-annote.png)
 
 La zone encadrée en rouge correspond à la portion de la trace retrouvée sur la clé USB, repositionnée (rotation ≈ 42°) pour correspondre au centre de l'empreinte de team23 (score 0.738).
 
