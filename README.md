@@ -74,7 +74,7 @@ Aucun `pow(m, e, n)` n'est utilisé.
 
 ## Résultats (sortie du programme)
 
-Les captures d'écran sont à ajouter ici (dossier `captures/`). La sortie texte du programme :
+
 
 ```
 === Tests de validation ===
@@ -88,5 +88,3 @@ Chiffrer BSD : [1, 2, 27]  (attendu [1, 2, 27])
 SHA abc : True
 ...
 ```
-
-![Capture du programme](captures/execution.png)
