@@ -1,60 +1,56 @@
 #!/usr/bin/env python3
-"""
-CryptoBox - Brique 1
-Implémente : César, Substitution, Transposition par colonnes
-"""
+import hashlib
+from itertools import product
 
-# ─── César ────────────────────────────────────────────────────────────────────
+
+# César
 
 def cesar_chiffrer(msg, k):
     return ''.join(chr((ord(c) - ord('A') + k) % 26 + ord('A')) for c in msg)
 
+
 def cesar_dechiffrer(msg, k):
     return cesar_chiffrer(msg, -k)
 
-def cesar_brute_force(msg):
-    results = []
-    for k in range(1, 26):
-        results.append((k, cesar_dechiffrer(msg, k)))
-    return results
 
-# ─── Substitution ─────────────────────────────────────────────────────────────
+def cesar_brute_force(msg):
+    return [(k, cesar_dechiffrer(msg, k)) for k in range(1, 26)]
+
+
+# Substitution
 
 def subst_chiffrer(msg, cle):
-    # cle[i] remplace la lettre i (A=0, B=1, …)
     return ''.join(cle[ord(c) - ord('A')] for c in msg)
 
+
 def subst_dechiffrer(msg, cle):
-    # table inverse
     inv = [''] * 26
     for i, lettre in enumerate(cle):
         inv[ord(lettre) - ord('A')] = chr(ord('A') + i)
     return ''.join(inv[ord(c) - ord('A')] for c in msg)
 
-# ─── Transposition par colonnes ───────────────────────────────────────────────
+
+# Transposition par colonnes
 
 def _ordre_colonnes(mot_cle):
-    """Retourne l'ordre de lecture des colonnes (indices triés par lettre du mot-clé)."""
     return sorted(range(len(mot_cle)), key=lambda i: mot_cle[i])
+
 
 def transpo_chiffrer(msg, mot_cle):
     n = len(mot_cle)
-    # Compléter avec X
     while len(msg) % n != 0:
         msg += 'X'
     nb_lignes = len(msg) // n
-    # Grille
-    grille = [list(msg[i*n:(i+1)*n]) for i in range(nb_lignes)]
+    grille = [list(msg[i * n:(i + 1) * n]) for i in range(nb_lignes)]
     ordre = _ordre_colonnes(mot_cle)
-    # Lire chaque colonne dans l'ordre
     return ''.join(grille[ligne][col] for col in ordre for ligne in range(nb_lignes))
+
 
 def transpo_dechiffrer(msg, mot_cle):
     n = len(mot_cle)
     nb_lignes = len(msg) // n
     ordre = _ordre_colonnes(mot_cle)
-    # Reconstruire la grille colonne par colonne
-    grille = [['' ] * n for _ in range(nb_lignes)]
+    grille = [[''] * n for _ in range(nb_lignes)]
     pos = 0
     for col in ordre:
         for ligne in range(nb_lignes):
@@ -62,7 +58,8 @@ def transpo_dechiffrer(msg, mot_cle):
             pos += 1
     return ''.join(grille[ligne][col] for ligne in range(nb_lignes) for col in range(n))
 
-# ─── Vigenère ─────────────────────────────────────────────────────────────────
+
+# Vigenère
 
 def vigenere_chiffrer(msg, cle):
     cle = cle.upper()
@@ -77,6 +74,7 @@ def vigenere_chiffrer(msg, cle):
             res.append(c)
     return ''.join(res)
 
+
 def vigenere_dechiffrer(msg, cle):
     cle = cle.upper()
     res = []
@@ -90,8 +88,9 @@ def vigenere_dechiffrer(msg, cle):
             res.append(c)
     return ''.join(res)
 
+
 def vigenere_casser(texte_chiffre, longueur_cle):
-    """Retrouve la clé par analyse de fréquence (E = lettre la plus fréquente)."""
+    # on suppose que la lettre la plus fréquente de chaque colonne correspond à E
     lettres = [c for c in texte_chiffre.upper() if c.isalpha()]
     cle = []
     for col in range(longueur_cle):
@@ -104,7 +103,78 @@ def vigenere_casser(texte_chiffre, longueur_cle):
         cle.append(chr(ord('A') + decalage))
     return ''.join(cle)
 
-# ─── Tests de validation ──────────────────────────────────────────────────────
+
+# RSA (sans pow(m, e, n))
+
+def puissance_mod(m, e, n):
+    r = 1
+    for _ in range(e):
+        r = (r * m) % n
+    return r
+
+
+def rsa_verifier_e(e, phi):
+    return all(not (e % k == 0 and phi % k == 0) for k in range(2, e + 1))
+
+
+def rsa_cles(p, q, e):
+    n = p * q
+    phi = (p - 1) * (q - 1)
+    if not rsa_verifier_e(e, phi):
+        raise ValueError("e n'est pas premier avec phi")
+    d = 1
+    while (e * d) % phi != 1:
+        d += 1
+    return n, phi, d
+
+
+def rsa_chiffrer_mot(mot, e, n):
+    return [puissance_mod(ord(c) - 65, e, n) for c in mot]
+
+
+def rsa_dechiffrer_mot(nombres, d, n):
+    return ''.join(chr(puissance_mod(c, d, n) + 65) for c in nombres)
+
+
+def rsa_casser(n, e):
+    p = 2
+    while n % p != 0:
+        p += 1
+    q = n // p
+    phi = (p - 1) * (q - 1)
+    d = 1
+    while (e * d) % phi != 1:
+        d += 1
+    return p, q, phi, d
+
+
+# SHA-256
+
+def sha256_texte(texte):
+    return hashlib.sha256(texte.encode('utf-8')).hexdigest()
+
+
+def sha256_fichier(chemin):
+    h = hashlib.sha256()
+    with open(chemin, 'rb') as f:
+        for bloc in iter(lambda: f.read(65536), b''):
+            h.update(bloc)
+    return h.hexdigest()
+
+
+def fichiers_identiques(chemin1, chemin2):
+    return sha256_fichier(chemin1) == sha256_fichier(chemin2)
+
+
+def casser_mot_de_passe(empreinte, longueur=4):
+    for t in product("ABCDEFGHIJKLMNOPQRSTUVWXYZ", repeat=longueur):
+        mot = ''.join(t)
+        if sha256_texte(mot) == empreinte:
+            return mot
+    return None
+
+
+# Tests
 
 def tests_vigenere():
     print("=== Tests Vigenère ===")
@@ -118,27 +188,42 @@ def tests_vigenere():
     print(f"Vigenère déchiffrer : {r}  {'OK' if r == attendu3 else 'ERREUR'}")
     print()
 
+
 def tests():
     print("=== Tests de validation ===")
-    # César
     r = cesar_chiffrer("BONJOUR", 3)
     print(f"César chiffrer BONJOUR k=3 : {r}  {'OK' if r == 'ERQMRXU' else 'ERREUR'}")
     r = cesar_dechiffrer("ERQMRXU", 3)
     print(f"César déchiffrer ERQMRXU k=3 : {r}  {'OK' if r == 'BONJOUR' else 'ERREUR'}")
-    # Substitution
     cle_s = "QWERTYUIOPASDFGHJKLZXCVBNM"
     r = subst_chiffrer("ATTAQUE", cle_s)
     print(f"Subst chiffrer ATTAQUE : {r}  {'OK' if r == 'QZZQJXT' else 'ERREUR'}")
     r = subst_dechiffrer("QZZQJXT", cle_s)
     print(f"Subst déchiffrer QZZQJXT : {r}  {'OK' if r == 'ATTAQUE' else 'ERREUR'}")
-    # Transposition
     r = transpo_chiffrer("RENDEZVOUSAMIDI", "PORTE")
     print(f"Transpo chiffrer RENDEZVOUSAMIDI : {r}  {'OK' if r == 'ESIEVMRZANOIDUD' else 'ERREUR'}")
     r = transpo_dechiffrer("ESIEVMRZANOIDUD", "PORTE")
     print(f"Transpo déchiffrer ESIEVMRZANOIDUD : {r}  {'OK' if r == 'RENDEZVOUSAMIDI' else 'ERREUR'}")
     print()
 
-# ─── Challenge binôme 05 ──────────────────────────────────────────────────────
+
+def tests_tp3():
+    print("=== Tests RSA / SHA-256 ===")
+    n, phi, d = rsa_cles(5, 11, 3)
+    print(f"p=5 q=11 e=3 : n={n} phi={phi} d={d}  {'OK' if (n, phi, d) == (55, 40, 27) else 'ERREUR'}")
+    print(f"Chiffrer 9 : {puissance_mod(9, 3, 55)}  (attendu 14)")
+    print(f"Déchiffrer 14 : {puissance_mod(14, 27, 55)}  (attendu 9)")
+    print(f"Chiffrer BSD : {rsa_chiffrer_mot('BSD', 3, 55)}  (attendu [1, 2, 27])")
+    n, phi, d = rsa_cles(61, 53, 17)
+    print(f"p=61 q=53 e=17 : n={n} d={d}  (attendu 3233, 2753)")
+    print(f"Chiffrer 65 : {puissance_mod(65, 17, 3233)}  (attendu 2790)")
+    print(f"SHA abc : {sha256_texte('abc') == 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'}")
+    print(f"SHA vide : {sha256_texte('') == 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}")
+    print(f"SHA BSD : {sha256_texte('BSD') == '49d9777da612e1f4e9269fa9f93ea324a66f9dcc7722ad812de124ef3f266d93'}")
+    print()
+
+
+# Challenges
 
 def challenge():
     print("=== Challenge binôme 05 ===")
@@ -149,31 +234,27 @@ def challenge():
     print(f"Message chiffré : {msg}")
     print()
 
-    # Couche 3 → retirer Substitution
     apres_subst = subst_dechiffrer(msg, cle_subst)
     print(f"Après déchiffrement Substitution : {apres_subst}")
 
-    # Couche 2 → retirer Transposition
     apres_transpo = transpo_dechiffrer(apres_subst, mot_cle_transpo)
     print(f"Après déchiffrement Transposition : {apres_transpo}")
 
-    # Couche 1 → force brute César
     print("\nForce brute César :")
     for k, texte in cesar_brute_force(apres_transpo):
         print(f"  k={k:2d} : {texte}")
 
     print()
 
+
 def challenge_tp2():
     print("=== Challenge TP2 · Groupe 5 ===\n")
 
-    # --- Challenge 1 : Flag Vigenère (clé : OLYJUZCZY) ---
     msg1 = "PLJZTQLZ"
     cle1 = "OLYJUZCZY"
     flag1 = vigenere_dechiffrer(msg1, cle1)
     print(f"Challenge 1 — Vigenère déchiffré (clé {cle1}) : {flag1}\n")
 
-    # --- Challenge 2 : Flag casseur (longueur clé = 7) ---
     texte2 = """EJQNCCM SJV CKTVAJV, VGH TGRHOU DGI HRXHXX AJXBU DKSWHC C SXH
 RHCUPZTWV. VG GBHVXO GITXY WYWYHJWV VG BXBJ : VS NT FTXVKITK
 TYDSV RTEYXBG, A'XCSHWK ABHFLD VDNI. QHC ITGTWDEZ DGI IRXE
@@ -227,7 +308,6 @@ GI JJJ OOU ABKWHC FDBKJQD GIKT WHXFJL."""
     dechiffre2 = vigenere_dechiffrer(texte2, cle2)
     print(f"Début du texte déchiffré : {dechiffre2[:120]}\n")
 
-    # --- Bonus : longueur inconnue ---
     texte3 = """HY GVI PECJEY UV PLWHCOI JRIQJ J'BVLEB GP QYCFA IG PCGGJ. YB
 OWRCE, VYIG AQN JFHSGJR WRCZB GP NLVJDRG PPUEJCXTALNV GEBU ZS
 LZMNDG. HCM GVPEGQPM IVAQTALN RL CLTP YPVT YBWNQ WRZFPGO BY
@@ -281,8 +361,25 @@ DFLEKGA."""
         debut = vigenere_dechiffrer(texte3, cle_b)[:80]
         print(f"  L={L} clé={cle_b} → {debut}")
 
+
+def challenge_tp3():
+    print("=== Challenge TP3 · Groupe 5 ===")
+    msg1 = [3965, 2048, 1915, 15261, 11336, 735, 11336, 16941]
+    print("Flag RSA :", rsa_dechiffrer_mot(msg1, 3131, 17513))
+
+    msg2 = [5350, 19660, 1092, 25083, 2304, 27803, 27803, 9221]
+    p, q, phi, d = rsa_casser(28757, 19)
+    print(f"Casse RSA : p={p} q={q} phi={phi} d={d}")
+    print("Flag casse RSA :", rsa_dechiffrer_mot(msg2, d, 28757))
+
+    h = "12d12629354fafa81eb603e60f05d4660a6f113b9dafbd2dd219d39877ed9b17"
+    print("Bonus mot de passe :", casser_mot_de_passe(h))
+
+
 if __name__ == "__main__":
     tests_vigenere()
     tests()
     challenge()
     challenge_tp2()
+    tests_tp3()
+    challenge_tp3()
