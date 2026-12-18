@@ -72,6 +72,69 @@ Aucun `pow(m, e, n)` n'est utilisé.
 - `fichiers_identiques(c1, c2)` : compare les deux empreintes (identiques ou modifiés).
 - `casser_mot_de_passe(empreinte)` : essaie AAAA, AAAB… jusqu'à ZZZZ (26⁴ = 456 976 essais) et renvoie le mot dont l'empreinte correspond. C'est une attaque par force brute : un mot de passe court est donc très faible.
 
+## Enquête : qui a volé l'interro ?
+
+### Démarche
+
+1. Récupération de la trace (`trace.png`) et constitution d'un carnet de suspects dans `empreintes/` : les 5 empreintes de l'énoncé, complétées par les empreintes obtenues sur Discord auprès des autres teams, puis par le fichier de police publié par l'enseignant.
+2. Comparaison de la trace avec chaque empreinte du carnet via `comparer.py`, qui fait tourner le centre de la trace de -60° à +60° (par pas de 3°) et garde le meilleur score de corrélation (`cv2.matchTemplate`, `TM_CCOEFF_NORMED`) pour chaque suspect.
+3. Seuil retenu : **0,60**, celui donné dans l'énoncé.
+
+### Tableau des scores (seuil = 0,60)
+
+| Team | Clé | Score |
+|---|---|---|
+| **team23** | **CERISIER** | **0.738** ⬅️ au-dessus du seuil |
+| team5 | MENTHE | 0.419 |
+| team35 | ORCHIDEE | 0.408 |
+| team3 | TAMARIN | 0.398 |
+| team14 | VANILLE | 0.394 |
+| team49 | PIMENT | 0.384 |
+| team26 | MYRTILLE | 0.372 |
+| team38 | ERABLE | 0.367 |
+| team40 | PEUPLIER | 0.359 |
+| team15 | MUSCADE | 0.354 |
+| team2 | ORANGER | 0.352 |
+| team19 | ORANGER | 0.352 |
+| team15 | MIMOSA | 0.347 |
+| team9 | CANNELLE | 0.343 |
+| team2 | MELEZE | 0.341 |
+| team15 | MELEZE | 0.341 |
+| team13 | GINGEMBRE | 0.336 |
+| team2 | NOISETTE | 0.329 |
+| team17 | ROMARIN | 0.325 |
+| team15 | POIVRIER | 0.321 |
+| team2 | JASMIN | 0.313 |
+| team21 | AMANDE | 0.301 |
+| team50 | CORIANDRE | 0.291 |
+| team10 | LAVANDE | 0.275 |
+| team2 | SAFRAN | 0.275 |
+| team2 | SAFRAN | 0.275 |
+| team24 | NOYER | 0.268 |
+| team11 | FIGUIER | 0.263 |
+
+**Coupable : team23, clé `CERISIER`, score 0.738.**
+
+### Déchiffrement
+
+Le texte volé, déchiffré avec la clé `CERISIER` :
+
+> UN EXAMEN SE REUSSIT AVEC UN BON SCORE DE REVISION, PAS AVEC UNE FUITE. LE CODE EST BANANE.
+
+**Code soumis : `BANANE`**
+
+### Le piège rencontré
+
+Avec notre carnet de départ (les 5 empreintes de l'énoncé : AMANDE, LAVANDE, NOYER, PEUPLIER, MENTHE), le meilleur score obtenu était seulement **0.419** (team5, notre propre empreinte), largement sous le seuil de 0,60. Cela ressemblait au scénario du **faux doigt** : on aurait pu conclure trop vite que la trace n'appartenait à personne de la promo et répondre `INCONNU`.
+
+En réalité, le coupable (team23) n'était simplement pas encore dans notre carnet : il a fallu l'échange d'empreintes sur Discord et le fichier de police pour l'obtenir. Une fois ajouté, son score (0.738) se détache nettement du reste du classement (le deuxième meilleur reste à 0.419) : il n'y a donc pas eu de **faux jumeau** ambigu une fois le carnet complet — le vrai piège ici était de conclure trop tôt sur un carnet incomplet.
+
+### Empreinte du coupable annotée (bonus)
+
+![Empreinte team23 annotée](team 23 clé CERISIER annote.png)
+
+La zone encadrée en rouge correspond à la portion de la trace retrouvée sur la clé USB, repositionnée (rotation ≈ 42°) pour correspondre au centre de l'empreinte de team23 (score 0.738).
+
 ## Résultats (sortie du programme)
 
 
