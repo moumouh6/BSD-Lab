@@ -135,7 +135,12 @@ En réalité, le coupable (team23) n'était simplement pas encore dans notre car
 
 ### Empreinte du coupable annotée (bonus)
 
-![Empreinte team23 annotée](team23-cléCERISIER-annote.png)
+<table>
+<tr>
+<td align="center"><b>Trace relevée sur la clé USB</b><br><img src="trace.png" width="300"></td>
+<td align="center"><b>Empreinte team23 (annotée)</b><br><img src="team23-cléCERISIER-annote.png" width="300"></td>
+</tr>
+</table>
 
 La zone encadrée en rouge correspond à la portion de la trace retrouvée sur la clé USB, repositionnée (rotation ≈ 42°) pour correspondre au centre de l'empreinte de team23 (score 0.738).
 
